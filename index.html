@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>인간 지표 판독기: K-모의 거래소 (5~10분 실전 트레이딩) | K-Snack Games</title>
+  
+  <!-- Open Graph / Meta -->
+  <meta name="description" content="K-모의 거래소 개장! 코리안코인, 한빛반도체, 볼트모빌리티, 뉴럴코어 호가창에서 5~10분간 실전 롱/숏·물타기·익절/손절 매매를 체험하세요.">
+  <meta property="og:title" content="인간 지표 판독기: K-모의 거래소 (5~10분 실전 트레이딩)">
+  <meta property="og:description" content="실시간 호가창과 AI 찰스가 펼치는 5~10분 1:1 모의 트레이딩 배틀!">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://ksnackgames.com/og-trade.png">
+  <meta name="theme-color" content="#0b0e14">
+  <link rel="canonical" href="https://ksnackgames.com/trade">
+
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Google AdSense -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5575082452554648" crossorigin="anonymous"></script>
+
+  <!-- Vercel Web Analytics -->
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="https://va.vercel-scripts.com/v1/script.js"></script>
+
+  <!-- Vercel Speed Insights -->
+  <script>
+    window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+  </script>
+  <script defer src="https://va.vercel-scripts.com/v1/speed-insights/script.js"></script>
+
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    * { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    
+    /* Korea Stock Standard: RED = PROFIT / UP, BLUE = LOSS / DOWN */
+    .color-up { color: #f43f5e; }
+    .bg-up { background-color: #f43f5e; }
+    .border-up { border-color: #f43f5e; }
+    
+    .color-down { color: #3b82f6; }
+    .bg-down { background-color: #3b82f6; }
+    .border-down { border-color: #3b82f6; }
+
+    @keyframes pulse-fast {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(0.97); }
+    }
+    .animate-pulse-fast { animation: pulse-fast 1s infinite; }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 3px; height: 3px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+  </style>
+</head>
+<body class="bg-[#0b0e14] text-slate-100 min-h-screen flex flex-col justify-between select-none overflow-x-hidden">
+
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800 bg-[#0f141c]/95 backdrop-blur sticky top-0 z-40 px-3 py-2 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <a href="https://ksnackgames.com" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-1 rounded flex items-center gap-1 transition">
+        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+        <span>K-Snack</span>
+      </a>
+      <div class="flex items-center gap-1.5 font-bold text-sm sm:text-base tracking-tight">
+        <span class="text-amber-400">🔥 인간 지표</span>
+        <span class="text-slate-400 font-normal text-xs sm:text-sm">K-모의 거래소</span>
+      </div>
+    </div>
+
+    <!-- Live Market Engine Status & Sound Toggle -->
+    <div class="flex items-center gap-2 text-xs">
+      <div class="flex items-center gap-1.5 bg-emerald-950/70 border border-emerald-700/60 text-emerald-400 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span id="wsStatusText">K-모의 장 운영 중</span>
+      </div>
+      <button id="soundToggleBtn" onclick="toggleSound()" class="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition">
+        <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- News Ticker Marquee (Reacts to Real In-Game Events) -->
+  <div class="bg-slate-900/90 border-b border-slate-800/60 px-3 py-1.5 text-[11px] flex items-center gap-2 text-slate-300 overflow-hidden">
+    <span class="bg-red-500/20 text-red-400 font-bold px-1.5 py-0.5 rounded text-[10px] whitespace-nowrap flex items-center gap-1">
+      <i data-lucide="flame" class="w-3 h-3"></i> 긴급 속보
+    </span>
+    <div class="truncate w-full font-medium" id="newsTickerText">
+      속보: 세력과 개미의 5,000억 규모 호가벽 격돌... 개미들 "이번엔 찐반등이다" 풀매수 속출!
+    </div>
+  </div>
+
+  <!-- Main Trading Interface -->
+  <main class="flex-1 max-w-6xl w-full mx-auto p-2 sm:p-3 flex flex-col gap-2 sm:gap-3">
+
+    <!-- Market Selector Tabs & Technical Indicator Toggles -->
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-[#121824] border border-slate-800 rounded-xl p-2 px-3">
+      <!-- Original Fictional Market Tabs (Zero Copyright Risk) -->
+      <div class="flex items-center gap-1 overflow-x-auto text-xs py-0.5">
+        <button onclick="switchMarket('KRX')" id="tab-KRX" class="px-2.5 py-1 rounded-lg font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 transition">
+          <span>🪙</span> <span>코리안코인 (KRX)</span>
+        </button>
+        <button onclick="switchMarket('HNBT')" id="tab-HNBT" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white bg-slate-900/60 border border-transparent hover:border-slate-700 flex items-center gap-1 transition">
+          <span>💾</span> <span>한빛반도체 (HNBT)</span>
+        </button>
+        <button onclick="switchMarket('VLTX')" id="tab-VLTX" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white bg-slate-900/60 border border-transparent hover:border-slate-700 flex items-center gap-1 transition">
+          <span>⚡</span> <span>볼트모빌리티 (VLTX)</span>
+        </button>
+        <button onclick="switchMarket('NRCR')" id="tab-NRCR" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white bg-slate-900/60 border border-transparent hover:border-slate-700 flex items-center gap-1 transition">
+          <span>🧠</span> <span>뉴럴코어 (NRCR)</span>
+        </button>
+        <button onclick="switchMarket('CHKN')" id="tab-CHKN" class="px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white bg-slate-900/60 border border-transparent hover:border-slate-700 flex items-center gap-1 transition">
+          <span>🍗</span> <span>치킨공화국 (CHKN)</span>
+        </button>
+      </div>
+
+      <!-- Technical Indicator Toggles -->
+      <div class="flex items-center gap-1.5 text-xs">
+        <span class="text-[11px] text-slate-400 font-mono hidden sm:inline">보조지표:</span>
+        <button onclick="toggleIndicator('bb')" id="btn-ind-bb" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-950 text-indigo-300 border border-indigo-700/60">볼린저밴드</button>
+        <button onclick="toggleIndicator('rsi')" id="btn-ind-rsi" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/60">RSI (14)</button>
+        <button onclick="toggleIndicator('ma')" id="btn-ind-ma" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-950 text-amber-300 border border-amber-700/60">이동평균선</button>
+      </div>
+    </div>
+
+    <!-- Center Workspace: Chart + Live Orderbook & Chimpanzee -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-2 sm:gap-3">
+
+      <!-- Left Column: Chart & Indicator Panel (3 Cols on Desktop) -->
+      <div class="lg:col-span-3 flex flex-col gap-2">
+        <div class="bg-[#10141d] border border-slate-800 rounded-xl p-2.5 sm:p-3 relative flex flex-col shadow-inner">
+          
+          <!-- Price Header & Liquidation/Bankruptcy Line Tag -->
+          <div class="flex flex-wrap items-center justify-between pb-2 mb-1.5 border-b border-slate-800/80 gap-2">
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl sm:text-3xl font-black font-mono tracking-tight" id="currentPriceDisplay">82,500,000원</span>
+              <span class="text-xs font-mono font-bold" id="priceChangeDisplay">+0.00%</span>
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-3 text-right">
+              <!-- Bankruptcy / Liquidation Line Indicator -->
+              <div class="bg-red-950/40 border border-red-800/50 px-2 py-1 rounded text-right">
+                <div class="text-[10px] text-red-400 flex items-center justify-end gap-1">
+                  <span>☠️ 깡통 라인</span>
+                </div>
+                <div class="text-xs font-bold font-mono text-red-300" id="liquidationPriceDisplay">포지션 없음</div>
+              </div>
+
+              <!-- Human Indicator Score -->
+              <div class="bg-slate-900 px-2 py-1 rounded border border-slate-800">
+                <div class="text-[10px] text-slate-400">인간 지표 적중률</div>
+                <div class="text-xs font-bold font-mono text-amber-400" id="inverseScoreDisplay">0% (판독 대기)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Candlestick Chart Canvas -->
+          <div class="relative w-full h-[220px] sm:h-[270px]">
+            <canvas id="chartCanvas" class="w-full h-full block"></canvas>
+            
+            <!-- Alert Banner on Chart -->
+            <div id="chartActionAlert" class="absolute top-3 left-1/2 -translate-x-1/2 hidden px-3 py-1.5 rounded-full text-xs font-bold shadow-xl transition-all pointer-events-none z-10 flex items-center gap-1.5 backdrop-blur-md">
+              <span id="chartAlertIcon">📉</span>
+              <span id="chartAlertText">사자마자 떡락!</span>
+            </div>
+
+            <!-- Timer / Market Info / Session Length -->
+            <div class="absolute bottom-2 left-2 text-[10px] font-mono text-slate-400 bg-[#0b0e14]/90 px-2 py-1 rounded border border-slate-800 flex items-center gap-1.5 flex-wrap">
+              <span>남은 시간: <b id="gameTimer" class="text-slate-100">05:00</b></span>
+              <span class="text-slate-600">|</span>
+              <button onclick="setSessionMinutes(5)" id="durBtn-5" class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-bold">5분</button>
+              <button onclick="setSessionMinutes(8)" id="durBtn-8" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">8분</button>
+              <button onclick="setSessionMinutes(10)" id="durBtn-10" class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">10분</button>
+              <span class="text-slate-600">|</span>
+              <span id="chartMarketLabel" class="text-emerald-400 font-bold">코리안코인 (KRX)</span>
+            </div>
+          </div>
+
+          <!-- RSI (14) Sub-indicator Bar -->
+          <div id="rsiContainer" class="mt-2 pt-2 border-t border-slate-800/70 flex items-center justify-between text-[11px] font-mono">
+            <div class="flex items-center gap-2">
+              <span class="text-slate-400 font-bold">RSI(14):</span>
+              <span id="rsiValueDisplay" class="font-bold text-amber-300">50.0</span>
+              <span id="rsiStatusBadge" class="text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">중립</span>
+            </div>
+            <!-- RSI Mini Meter Bar -->
+            <div class="w-36 sm:w-48 h-2 bg-slate-800 rounded-full overflow-hidden relative">
+              <div class="absolute left-[30%] right-[30%] top-0 bottom-0 bg-slate-700/50"></div>
+              <div id="rsiBarFill" class="h-full bg-amber-400 transition-all duration-300" style="width: 50%;"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Position & PnL Real-time Dashboard -->
+        <div class="bg-[#121824] border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+            <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+              <span class="text-[10px] text-slate-400 block">내 포지션</span>
+              <span id="posTypeBadge" class="font-bold text-slate-300">관망중 (현금 100%)</span>
+            </div>
+            <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+              <span class="text-[10px] text-slate-400 block">진입 평단가</span>
+              <span id="posAvgPrice" class="font-bold text-white">-</span>
+            </div>
+            <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+              <span class="text-[10px] text-slate-400 block">평가 손익 (ROE)</span>
+              <span id="posUnrealizedPnl" class="font-bold text-slate-400">0원 (0.00%)</span>
+            </div>
+            <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+              <span class="text-[10px] text-slate-400 block">총 평가 자산</span>
+              <span id="userTotalAsset" class="font-bold text-white text-sm">10,000,000원</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: 10-Level Order Book & Chimpanzee AI (1 Col on Desktop) -->
+      <div class="flex flex-col gap-2">
+
+        <!-- 10-Level Live Order Book (가상 10단계 호가창) -->
+        <div class="bg-[#10141d] border border-slate-800 rounded-xl p-2.5 flex flex-col">
+          <div class="flex items-center justify-between pb-1.5 mb-1 border-b border-slate-800 text-xs">
+            <span class="font-bold text-slate-300 flex items-center gap-1">
+              <i data-lucide="align-right" class="w-3.5 h-3.5 text-blue-400"></i>
+              <span>모의 10단계 호가창</span>
+            </span>
+            <span class="text-[10px] text-slate-400">대기 잔량</span>
+          </div>
+
+          <!-- Order Book Table -->
+          <div class="flex flex-col gap-0.5 text-[11px] font-mono select-none" id="orderBookList">
+            <!-- 5 Ask Rows (Sell / Blue) -->
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-blue-400 hover:bg-blue-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-blue-500/15 rounded" style="width: 65%;"></div>
+              <span class="relative z-10" id="ask-price-4">-</span>
+              <span class="relative z-10 text-slate-400" id="ask-size-4">-</span>
+            </div>
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-blue-400 hover:bg-blue-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-blue-500/15 rounded" style="width: 45%;"></div>
+              <span class="relative z-10" id="ask-price-3">-</span>
+              <span class="relative z-10 text-slate-400" id="ask-size-3">-</span>
+            </div>
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-blue-400 hover:bg-blue-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-blue-500/15 rounded" style="width: 80%;"></div>
+              <span class="relative z-10 font-bold" id="ask-price-2">-</span>
+              <span class="relative z-10 text-slate-400" id="ask-size-2">-</span>
+            </div>
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-blue-400 hover:bg-blue-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-blue-500/15 rounded" style="width: 30%;"></div>
+              <span class="relative z-10" id="ask-price-1">-</span>
+              <span class="relative z-10 text-slate-400" id="ask-size-1">-</span>
+            </div>
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-blue-400 hover:bg-blue-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-blue-500/15 rounded" style="width: 90%;"></div>
+              <span class="relative z-10 font-bold" id="ask-price-0">-</span>
+              <span class="relative z-10 text-slate-400" id="ask-size-0">-</span>
+            </div>
+
+            <!-- Current Price Spread Divider -->
+            <div class="my-0.5 py-0.5 px-1 bg-slate-800/80 rounded flex justify-between items-center text-xs font-bold" id="obCurrentRow">
+              <span id="obCurrentPrice" class="color-up">-</span>
+              <span class="text-[9px] text-slate-400">현재 체결가</span>
+            </div>
+
+            <!-- 5 Bid Rows (Buy / Red) -->
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-rose-400 hover:bg-rose-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-rose-500/15 rounded" style="width: 75%;"></div>
+              <span class="relative z-10 font-bold" id="bid-price-0">-</span>
+              <span class="relative z-10 text-slate-400" id="bid-size-0">-</span>
+            </div>
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-rose-400 hover:bg-rose-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-rose-500/15 rounded" style="width: 35%;"></div>
+              <span class="relative z-10" id="bid-price-1">-</span>
+              <span class="relative z-10 text-slate-400" id="bid-size-1">-</span>
+            </div>
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-rose-400 hover:bg-rose-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-rose-500/15 rounded" style="width: 60%;"></div>
+              <span class="relative z-10" id="bid-price-2">-</span>
+              <span class="relative z-10 text-slate-400" id="bid-size-2">-</span>
+            </div>
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-rose-400 hover:bg-rose-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-rose-500/15 rounded" style="width: 40%;"></div>
+              <span class="relative z-10" id="bid-price-3">-</span>
+              <span class="relative z-10 text-slate-400" id="bid-size-3">-</span>
+            </div>
+            <div class="order-row relative flex justify-between px-1.5 py-0.5 text-rose-400 hover:bg-rose-950/40 rounded cursor-pointer">
+              <div class="absolute right-0 top-0 bottom-0 bg-rose-500/15 rounded" style="width: 85%;"></div>
+              <span class="relative z-10 font-bold" id="bid-price-4">-</span>
+              <span class="relative z-10 text-slate-400" id="bid-size-4">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chimpanzee AI 'Charles' Troll Box -->
+        <div class="bg-[#161720] border border-amber-900/40 rounded-xl p-2.5 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm">🐵</span>
+              <span class="text-xs font-semibold text-amber-300">침팬지 찰스 (다트 픽)</span>
+            </div>
+            <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-950/60 text-amber-400 border border-amber-800/40" id="chimpMood">우끼! 🍌</span>
+          </div>
+
+          <div class="flex items-center justify-between text-xs font-mono my-1">
+            <span class="text-slate-400">침팬지 자산:</span>
+            <span class="font-bold text-amber-200" id="chimpTotalAsset">10,000,000원</span>
+          </div>
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span class="text-slate-400">침팬지 수익률:</span>
+            <span class="font-bold color-up" id="chimpPnlRate">+0.00%</span>
+          </div>
+
+          <!-- Chimpanzee Live Troll Speech Bubble -->
+          <div class="mt-2 p-1.5 rounded-lg bg-amber-950/40 border border-amber-800/30 text-[10px] text-amber-200/90 leading-tight" id="chimpTrollMessage">
+            "찰스: 형님, 지금 롱 뚝배기 깨질 각인데 혹시 풀매수 때리셨습니까? 우끼끼!"
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Pro Trading Order Desk: Multiplier, Sizing, Long/Short/Close -->
+    <div class="bg-[#121824] border border-slate-800 rounded-xl p-3 flex flex-col gap-2.5 shadow-xl">
+      
+      <!-- Top Controls: Multiplier & Position Sizing -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80 text-xs">
+        <!-- Multiplier Buttons -->
+        <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <span class="text-[11px] text-slate-400 px-1 font-medium">배율:</span>
+          <button onclick="setLeverage(1)" id="levBtn-1" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition">1x 현물</button>
+          <button onclick="setLeverage(5)" id="levBtn-5" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-amber-500 text-slate-950 shadow transition">5x 실전</button>
+          <button onclick="setLeverage(20)" id="levBtn-20" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition">20x 야수</button>
+          <button onclick="setLeverage(50)" id="levBtn-50" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition">50x 극한</button>
+        </div>
+
+        <!-- Auto TP/SL Protection Toggles -->
+        <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <span class="text-[11px] text-slate-400 px-1 font-medium">자동 예약:</span>
+          <button onclick="toggleAutoTP()" id="btnAutoTP" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition">익절 +20%</button>
+          <button onclick="toggleAutoSL()" id="btnAutoSL" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition">손절 -15%</button>
+        </div>
+
+        <!-- Position Sizing (% of Cash) -->
+        <div class="flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+          <span class="text-[11px] text-slate-400 px-1 font-medium">주문 비중:</span>
+          <button onclick="setOrderPercent(25)" id="pctBtn-25" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition">25%</button>
+          <button onclick="setOrderPercent(50)" id="pctBtn-50" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition">50%</button>
+          <button onclick="setOrderPercent(75)" id="pctBtn-75" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition">75%</button>
+          <button onclick="setOrderPercent(100)" id="pctBtn-100" class="px-2 py-0.5 rounded-lg font-bold text-xs bg-amber-500 text-slate-950 shadow transition">100% 올인</button>
+        </div>
+      </div>
+
+      <!-- Execution Buttons: LONG / SHORT / CLOSE -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-0.5">
+        
+        <!-- 1. LONG (떡상에 베팅) -->
+        <button id="longBtn" onclick="executeTrade('long')" class="bg-gradient-to-r from-rose-600 to-red-500 hover:from-rose-500 hover:to-red-400 active:scale-95 text-white font-extrabold py-3 px-3 rounded-xl shadow-lg shadow-rose-950/40 flex flex-col items-center justify-center transition border border-rose-400/30">
+          <div class="flex items-center gap-1.5 text-sm sm:text-base">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+            <span>🚀 떡상 베팅 (롱 매수)</span>
+          </div>
+          <span class="text-[10px] text-rose-200/90 font-normal mt-0.5">상승 시 레버리지 배당</span>
+        </button>
+
+        <!-- 2. SHORT (떡락에 베팅) -->
+        <button id="shortBtn" onclick="executeTrade('short')" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-400 active:scale-95 text-white font-extrabold py-3 px-3 rounded-xl shadow-lg shadow-blue-950/40 flex flex-col items-center justify-center transition border border-blue-400/30">
+          <div class="flex items-center gap-1.5 text-sm sm:text-base">
+            <i data-lucide="trending-down" class="w-4 h-4"></i>
+            <span>📉 떡락 베팅 (숏 공매도)</span>
+          </div>
+          <span class="text-[10px] text-blue-200/90 font-normal mt-0.5">하락할수록 이득</span>
+        </button>
+
+        <!-- 3. DOUBLE DOWN (물타기) -->
+        <button id="dcaBtn" onclick="executeDoubleDown()" class="bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 active:scale-95 text-white font-extrabold py-3 px-3 rounded-xl shadow-lg shadow-amber-950/40 flex flex-col items-center justify-center transition border border-amber-400/30">
+          <div class="flex items-center gap-1.5 text-sm sm:text-base">
+            <i data-lucide="droplets" class="w-4 h-4"></i>
+            <span>💧 영끌 물타기</span>
+          </div>
+          <span class="text-[10px] text-amber-200/90 font-normal mt-0.5">평단 조절 & 깡통 방어</span>
+        </button>
+
+        <!-- 4. CLOSE ALL (포지션 정리) -->
+        <button id="closeBtn" onclick="executeClosePosition()" class="bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-600 hover:to-slate-700 active:scale-95 text-white font-extrabold py-3 px-3 rounded-xl shadow-lg flex flex-col items-center justify-center transition border border-slate-600/50">
+          <div class="flex items-center gap-1.5 text-sm sm:text-base">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span>⚡ 전량 익절/손절</span>
+          </div>
+          <span class="text-[10px] text-slate-300 font-normal mt-0.5">시장가 즉시 청산</span>
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- Human Indicator Live Tracker -->
+    <div class="bg-[#121824] border border-slate-800 rounded-xl p-2.5 sm:p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-bold text-slate-300 flex items-center gap-1.5">
+          <i data-lucide="crosshair" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>실시간 인간 지표 빅데이터</span>
+        </span>
+        <span class="text-[11px] text-slate-400 font-mono" id="tradeCountText">매매 횟수: 0회</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+          <div class="text-[10px] text-slate-400">롱 치자마자 뚝배기 (떡락)</div>
+          <div class="text-sm font-bold font-mono text-blue-400" id="inverseBuyCount">0회 (0%)</div>
+        </div>
+        <div class="bg-slate-900/80 p-2 rounded-lg border border-slate-800">
+          <div class="text-[10px] text-slate-400">숏 치자마자 숏 스퀴즈 (떡상)</div>
+          <div class="text-sm font-bold font-mono text-rose-400" id="inverseSellCount">0회 (0%)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- K-Snack Games Cross-Promotion Bar -->
+    <div class="bg-[#121824] border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+      <div class="flex items-center justify-between text-xs pb-1 border-b border-slate-800">
+        <span class="font-bold text-slate-300 flex items-center gap-1.5">
+          <span>🍿</span> <span>K-스낵게임즈 다른 인기 게임 바로가기</span>
+        </span>
+        <a href="https://ksnackgames.com" target="_blank" rel="noopener" class="text-[11px] text-amber-400 hover:underline flex items-center gap-0.5">
+          <span>전체 포털</span> <i data-lucide="external-link" class="w-3 h-3"></i>
+        </a>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-1">
+        <a href="https://exit.ksnackgames.com" target="_blank" rel="noopener" class="p-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2 group">
+          <span class="text-xl">🚇</span>
+          <div class="truncate">
+            <div class="font-bold text-slate-200 group-hover:text-amber-300 truncate">5시 50분 칼퇴 도장</div>
+            <div class="text-[10px] text-slate-400">지옥철 탈출 레이스</div>
+          </div>
+        </a>
+        <a href="https://lunch.ksnackgames.com" target="_blank" rel="noopener" class="p-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2 group">
+          <span class="text-lg">🍱</span>
+          <div class="truncate">
+            <div class="font-bold text-slate-200 group-hover:text-amber-300 truncate">점심의 제왕</div>
+            <div class="text-[10px] text-slate-400">런치 14강 배틀</div>
+          </div>
+        </a>
+        <a href="https://life.ksnackgames.com" target="_blank" rel="noopener" class="p-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2 group">
+          <span class="text-lg">🏢</span>
+          <div class="truncate">
+            <div class="font-bold text-slate-200 group-hover:text-amber-300 truncate">인생 시뮬레이터</div>
+            <div class="text-[10px] text-slate-400">0.1% 재벌 엔딩</div>
+          </div>
+        </a>
+        <a href="https://mbti.ksnackgames.com" target="_blank" rel="noopener" class="p-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 transition flex items-center gap-2 group">
+          <span class="text-lg">🧠</span>
+          <div class="truncate">
+            <div class="font-bold text-slate-200 group-hover:text-amber-300 truncate">MBTI 서바이벌</div>
+            <div class="text-[10px] text-slate-400">가면 vs 본능 딜레마</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- End Game Result Modal -->
+  <div id="resultModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-3 hidden">
+    <div class="bg-[#10141e] border border-slate-700 w-full max-w-md rounded-2xl p-4 sm:p-5 shadow-2xl flex flex-col gap-3 relative max-h-[92vh] overflow-y-auto">
+      
+      <!-- Top Receipt Header -->
+      <div class="text-center pb-3 border-b border-dashed border-slate-700">
+        <div class="text-xs font-mono text-slate-400 tracking-widest uppercase">K-SNACK TRADING SETTLEMENT</div>
+        <h2 class="text-xl sm:text-2xl font-black text-white mt-1">🧾 모의투자 최종 정산 영수증</h2>
+        <div class="text-[11px] text-slate-500 mt-0.5" id="resultTimestamp">2026.11.24 22:30:00</div>
+      </div>
+
+      <!-- Tier & Title Diagnosis -->
+      <div class="bg-gradient-to-b from-slate-900 to-slate-950 p-4 rounded-xl border border-slate-800 text-center flex flex-col items-center">
+        <div class="text-3xl mb-1" id="resultBadgeIcon">🐵</div>
+        <div class="text-xs font-bold text-amber-400 tracking-wider" id="resultTierGrade">TIER: D (침팬지 승리)</div>
+        <div class="text-lg sm:text-xl font-extrabold text-white mt-0.5" id="resultTitle">"침팬지에게 털린 영장류의 수치"</div>
+        <p class="text-xs text-slate-300 mt-2 px-2 leading-relaxed" id="resultDesc">
+          실시간 호가창과 롤러코스터 장세 속에서 침팬지 찰스가 당신을 처참하게 제쳤습니다!
+        </p>
+      </div>
+
+      <!-- Financial Statements comparison -->
+      <div class="bg-slate-900/90 rounded-xl p-3 border border-slate-800 font-mono text-xs flex flex-col gap-2">
+        <div class="flex justify-between items-center text-slate-400">
+          <span>초기 시드머니:</span>
+          <span>10,000,000원</span>
+        </div>
+        <div class="flex justify-between items-center text-white">
+          <span>최종 내 자산:</span>
+          <span class="font-bold text-sm" id="resultUserAsset">10,000,000원</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-slate-400">최종 내 수익률:</span>
+          <span class="font-bold text-sm" id="resultUserPnl">0.00%</span>
+        </div>
+        <div class="h-px bg-slate-800 my-1"></div>
+        <div class="flex justify-between items-center text-amber-300">
+          <span>🐵 침팬지 최종 수익률:</span>
+          <span class="font-bold text-sm" id="resultChimpPnl">+24.50%</span>
+        </div>
+        <div class="flex justify-between items-center text-amber-200">
+          <span>인간 지표 정확도:</span>
+          <span class="font-bold text-sm" id="resultInverseRate">88.5% (세력의 무료 밥상)</span>
+        </div>
+      </div>
+
+      <!-- Action & Share Buttons -->
+      <div class="flex flex-col gap-2 pt-2">
+        <button onclick="shareKakaoResult()" class="w-full bg-[#FEE500] hover:bg-[#FADA0A] text-[#191919] font-extrabold py-3 px-4 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>단톡방에 공유하기 (친구 놀리기)</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="copyResultText()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 border border-slate-700 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span id="copyBtnText">결과 복사</span>
+          </button>
+          
+          <button onclick="restartGame()" class="bg-rose-600 hover:bg-rose-500 text-white font-bold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>복수전 다시하기</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-900 bg-[#080b10] py-3 text-center text-[11px] text-slate-500">
+    <p>© 2026 K-Snack Games · 본 게임은 가상 시세 알고리즘 기반의 풍자 게임이며 실제 투자 조언이 아닙니다.</p>
+  </footer>
+
+  <!-- Audio Synthesis & Dynamic News-Driven Virtual Engine -->
+  <script>
+    // --- AUDIO SYNTHESIS ENGINE ---
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+      lucide.createIcons();
+    }
+    function playSound(type) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'buy') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } else if (type === 'sell') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, now);
+        osc.frequency.setValueAtTime(880, now + 0.08);
+        osc.frequency.setValueAtTime(1174.66, now + 0.16);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else if (type === 'crash' || type === 'liquidation') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(60, now + 0.4);
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } else if (type === 'pump') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(1200, now + 0.4);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } else if (type === 'monkey') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(700, now);
+        osc.frequency.exponentialRampToValueAtTime(1100, now + 0.08);
+        osc.frequency.exponentialRampToValueAtTime(600, now + 0.16);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+    }
+
+    // --- ORIGINAL FICTIONAL MARKETS (ZERO COPYRIGHT / TRADEMARK RISK) ---
+    const MARKETS = {
+      KRX: {
+        id: 'KRX',
+        name: '코리안코인 (KRX)',
+        desc: '글로벌 디지털 자산 대장주',
+        basePrice: 82500000,
+        volatility: 0.0028,
+        news: [
+          { text: "속보: 글로벌 연기금, 디지털 자산 포트폴리오 3% 편입 검토 공시!", impact: 0.018 },
+          { text: "속보: 대형 고래 지갑에서 거래소로 코인 대량 입금 포착... 매도 경계감", impact: -0.021 },
+          { text: "속보: K-가상자산 현물 ETF 일일 순유입 역대 최대치 경신!", impact: 0.022 },
+          { text: "속보: 주요국 중앙은행 금리 동결 기조... 위험자산 차익 매물 출회", impact: -0.016 }
+        ]
+      },
+      HNBT: {
+        id: 'HNBT',
+        name: '한빛반도체 (HNBT)',
+        desc: '차세대 AI 메모리 글로벌 1위',
+        basePrice: 72400,
+        volatility: 0.0021,
+        news: [
+          { text: "공시: 한빛반도체, 차세대 16단 HBM 메모리 대규모 공급계약 체결!", impact: 0.022 },
+          { text: "속보: 글로벌 반도체 업황 피크아웃 우려 리포트 발간... 외국인 매도", impact: -0.019 },
+          { text: "속보: 외국인·기관 쌍끌이 순매수 5거래일 연속 유입!", impact: 0.017 },
+          { text: "속보: 신규 팹(Fab) 증설 일정 일부 순연 소식에 단기 조정", impact: -0.014 }
+        ]
+      },
+      VLTX: {
+        id: 'VLTX',
+        name: '볼트모빌리티 (VLTX)',
+        desc: '차세대 전기차·자율주행 모빌리티',
+        basePrice: 325000,
+        volatility: 0.0032,
+        news: [
+          { text: "속보: 볼트모빌리티, 1회 충전 1,000km 전고체 배터리 실차 테스트 성공!", impact: 0.026 },
+          { text: "속보: 자율주행 소프트웨어 OTA 업데이트 리콜 권고... 주가 흔들", impact: -0.024 },
+          { text: "속보: 북미·유럽 무인 로보택시 상용화 허가 획득!", impact: 0.028 },
+          { text: "속보: 원자재(리튬) 가격 급등으로 3분기 영업이익률 둔화 전망", impact: -0.020 }
+        ]
+      },
+      NRCR: {
+        id: 'NRCR',
+        name: '뉴럴코어 (NRCR)',
+        desc: '초거대 AI 연산 칩 & 클라우드',
+        basePrice: 185000,
+        volatility: 0.0036,
+        news: [
+          { text: "속보: 글로벌 빅테크 컨소시엄, 뉴럴코어 AI 가속기 50만 대 발주!", impact: 0.030 },
+          { text: "속보: 월가 리서치 'AI 설비투자 과잉 우려' 보고서에 투심 위축", impact: -0.025 },
+          { text: "속보: 뉴럴코어 차세대 추론 아키텍처 전성비 4배 향상 발표!", impact: 0.026 },
+          { text: "속보: 주요 고객사 자체 칩 개발 착수 소식에 변동성 확대", impact: -0.022 }
+        ]
+      },
+      CHKN: {
+        id: 'CHKN',
+        name: '치킨공화국 (CHKN)',
+        desc: '전국 3만 가맹점 야식 테마 대장주',
+        basePrice: 2450,
+        volatility: 0.0046,
+        news: [
+          { text: "속보: 국제 스포츠 빅매치 개막! 주말 배달 주문량 400% 폭증!", impact: 0.036 },
+          { text: "속보: 원육·식용유 가격 급등 및 배달 수수료 인상 악재 겹쳐", impact: -0.032 },
+          { text: "속보: 해외 15개국 마스터 프랜차이즈 계약 성사 공시!", impact: 0.034 },
+          { text: "속보: 단기 급등에 따른 공매도 세력 유입... 변동성 주의보", impact: -0.028 }
+        ]
+      }
+    };
+
+    let activeMarket = 'KRX';
+
+    // --- TRADING STATE ---
+    let initialCash = 10000000;
+    let userCash = 10000000;
+    let leverage = 5; // 5x realistic default
+    let orderPercent = 100;
+    let sessionMinutes = 5; // 5~10 min configurable
+    let autoTP = false;
+    let autoSL = false;
+    const FEE_RATE = 0.0006; // 0.06% realistic fee
+    let marketTrend = 0; // 뉴스·수급에 따른 실제 추세 모멘텀
+    let trendTicksLeft = 0;
+
+    // User Position
+    let userPosition = null;
+
+    // Chimpanzee State
+    let chimpCash = 10000000;
+    let chimpPosition = null;
+
+    // Statistics
+    let totalTrades = 0;
+    let buyInverseCount = 0;
+    let sellInverseCount = 0;
+    let lastTradeAction = null;
+    let lastTradePrice = 0;
+
+    // Candlesticks & Technicals
+    let candles = [];
+    const MAX_CANDLES = 36;
+    let currentPrice = 82500000;
+    let currentCandle = null;
+    let tradeMarkers = [];
+
+    // Technical Indicators Toggle
+    let showBB = true;
+    let showRSI = true;
+    let showMA = true;
+
+    // Timers
+    let gameTimeLeft = 60;
+    let gameInterval = null;
+    let simInterval = null;
+    let isGameOver = false;
+
+    // Chimpanzee Troll Messages
+    const CHIMP_TROLLS = [
+      "찰스: 형님, 지금 롱 뚝배기 깨질 각인데 혹시 풀매수 때리셨습니까? ㅋㅋㅋ",
+      "찰스: 우끼끼! 볼린저 밴드 상단 뚫었는데 거기서 롱 치면 설거지 당합니다!",
+      "찰스: 숏 스퀴즈 빔 맞고 한강행 티켓 발권 완료 우끼! 🍌",
+      "찰스: 방금 바나나 1,000박스 익절 완료~ 인간 지표 항상 감사합니다!",
+      "찰스: RSI 80 과매수인데 거기서 사면 세력의 무료 밥상이지 우끼!",
+      "찰스: 뚝배기 조심하십쇼~ 깡통 라인이 바로 코앞입니다 ☠️"
+    ];
+
+    // --- CANVAS ENGINE ---
+    const canvas = document.getElementById('chartCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+
+    // Toggle Technical Indicators
+    function toggleIndicator(type) {
+      if (type === 'bb') {
+        showBB = !showBB;
+        document.getElementById('btn-ind-bb').className = showBB ? "px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-950 text-indigo-300 border border-indigo-700/60" : "px-2 py-0.5 rounded text-[11px] font-medium text-slate-500 bg-slate-900 border border-slate-800";
+      } else if (type === 'rsi') {
+        showRSI = !showRSI;
+        document.getElementById('rsiContainer').style.display = showRSI ? 'flex' : 'none';
+        document.getElementById('btn-ind-rsi').className = showRSI ? "px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/60" : "px-2 py-0.5 rounded text-[11px] font-medium text-slate-500 bg-slate-900 border border-slate-800";
+      } else if (type === 'ma') {
+        showMA = !showMA;
+        document.getElementById('btn-ind-ma').className = showMA ? "px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-950 text-amber-300 border border-amber-700/60" : "px-2 py-0.5 rounded text-[11px] font-medium text-slate-500 bg-slate-900 border border-slate-800";
+      }
+      renderChart();
+    }
+
+    // Leverage & Percent Setting
+    function setLeverage(lev) {
+      leverage = lev;
+      [1, 5, 20, 50].forEach(l => {
+        const btn = document.getElementById(`levBtn-${l}`);
+        btn.className = (l === lev)
+          ? "px-2 py-0.5 rounded-lg font-bold text-xs bg-amber-500 text-slate-950 shadow transition"
+          : "px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition";
+      });
+      updatePositionMath();
+      updateUI();
+    }
+
+    function setOrderPercent(pct) {
+      orderPercent = pct;
+      [25, 50, 75, 100].forEach(p => {
+        const btn = document.getElementById(`pctBtn-${p}`);
+        btn.className = (p === pct)
+          ? "px-2 py-0.5 rounded-lg font-bold text-xs bg-amber-500 text-slate-950 shadow transition"
+          : "px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition";
+      });
+    }
+
+    // Switch Market Tab
+    function switchMarket(mKey) {
+      activeMarket = mKey;
+      ['KRX', 'HNBT', 'VLTX', 'NRCR', 'CHKN'].forEach(k => {
+        const tab = document.getElementById(`tab-${k}`);
+        if (!tab) return;
+        if (k === mKey) {
+          tab.className = "px-2.5 py-1 rounded-lg font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1 transition";
+        } else {
+          tab.className = "px-2.5 py-1 rounded-lg font-medium text-slate-400 hover:text-white bg-slate-900/60 border border-transparent hover:border-slate-700 flex items-center gap-1 transition";
+        }
+      });
+
+      document.getElementById('chartMarketLabel').textContent = MARKETS[mKey].name;
+      initGame();
+    }
+
+    function setSessionMinutes(mins) {
+      sessionMinutes = mins;
+      [5, 8, 10].forEach(m => {
+        const b = document.getElementById(`durBtn-${m}`);
+        if (b) b.className = (m === mins) ? "px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-bold" : "px-1.5 py-0.5 rounded bg-slate-800 text-slate-300";
+      });
+      initGame();
+    }
+
+    function toggleAutoTP() {
+      autoTP = !autoTP;
+      const b = document.getElementById('btnAutoTP');
+      b.className = autoTP ? "px-2 py-0.5 rounded-lg font-bold text-xs bg-emerald-600 text-white shadow transition" : "px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition";
+    }
+
+    function toggleAutoSL() {
+      autoSL = !autoSL;
+      const b = document.getElementById('btnAutoSL');
+      b.className = autoSL ? "px-2 py-0.5 rounded-lg font-bold text-xs bg-rose-600 text-white shadow transition" : "px-2 py-0.5 rounded-lg font-bold text-xs bg-slate-800 text-slate-300 transition";
+    }
+
+    function formatTimeMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // --- GAME ENGINE INITIALIZATION ---
+    function initGame() {
+      userCash = initialCash;
+      userPosition = null;
+      chimpCash = initialCash;
+      chimpPosition = null;
+
+      totalTrades = 0;
+      buyInverseCount = 0;
+      sellInverseCount = 0;
+      tradeMarkers = [];
+      isGameOver = false;
+      gameTimeLeft = sessionMinutes * 60;
+      marketTrend = 0;
+      trendTicksLeft = 0;
+      document.getElementById('gameTimer').textContent = formatTimeMMSS(gameTimeLeft);
+
+      if (gameInterval) clearInterval(gameInterval);
+      if (simInterval) clearInterval(simInterval);
+
+      const m = MARKETS[activeMarket];
+      document.getElementById('wsStatusText').textContent = "K-모의 장 운영 중";
+      initVirtualMarket(m.basePrice, m.volatility);
+
+      gameInterval = setInterval(stepTimer, 1000);
+      updateUI();
+    }
+
+    // High-dopamine Event-Driven Virtual Market Engine
+    function initVirtualMarket(base, vol) {
+      currentPrice = base;
+      candles = [];
+      let p = base;
+      for (let i = 0; i < 22; i++) {
+        const delta = (Math.random() - 0.49) * (p * vol * 2.5);
+        const open = p;
+        p = Math.max(1, p + delta);
+        const close = p;
+        candles.push({
+          open,
+          high: Math.max(open, close) + Math.random() * (p * vol),
+          low: Math.min(open, close) - Math.random() * (p * vol),
+          close,
+          volume: Math.floor(Math.random() * 500 + 50)
+        });
+      }
+      currentCandle = { ...candles[candles.length - 1] };
+
+      // Market tick loop (Every 300ms — realistic trend + mean reversion + news momentum)
+      simInterval = setInterval(() => {
+        if (isGameOver) return;
+        const baseP = MARKETS[activeMarket].basePrice;
+        const meanRev = ((baseP - currentPrice) / baseP) * 0.015;
+        let drift = meanRev;
+        if (trendTicksLeft > 0) {
+          drift += marketTrend;
+          trendTicksLeft--;
+        }
+        let deltaRate = (Math.random() - 0.5) * vol * 1.9 + drift;
+
+        const newP = Math.max(1, currentPrice * (1 + deltaRate));
+        handleMarketTick(newP, Math.random() * 2 + 0.2);
+        updateVirtualOrderBook();
+      }, 300);
+    }
+
+    function handleMarketTick(newPrice, volume) {
+      if (isGameOver) return;
+
+      currentPrice = newPrice;
+      if (currentCandle) {
+        currentCandle.high = Math.max(currentCandle.high, currentPrice);
+        currentCandle.low = Math.min(currentCandle.low, currentPrice);
+        currentCandle.close = currentPrice;
+        currentCandle.volume += (volume || 0.1);
+      }
+
+      checkBankruptcy();
+
+      // Auto Take-Profit / Stop-Loss Check
+      if (userPosition && !isGameOver) {
+        const roe = getPositionRoe(userPosition);
+        if (autoTP && roe >= 0.20) {
+          showChartAlert("🎯 [자동 익절 +20%] 목표 수익 달성 청산!", "rose");
+          executeClosePosition();
+          return;
+        }
+        if (autoSL && roe <= -0.15) {
+          showChartAlert("🛡️ [자동 손절 -15%] 손실 제한 방어 청산!", "blue");
+          executeClosePosition();
+          return;
+        }
+      }
+
+      // Check Human Indicator Reaction
+      if (lastTradeAction) {
+        const pDiff = (currentPrice - lastTradePrice) / lastTradePrice;
+        if (lastTradeAction === 'long' && pDiff <= -0.003) {
+          buyInverseCount++;
+          showChartAlert("📉 롱 치자마자 세력의 설거지 음봉 투하!", "red");
+          playSound('crash');
+          lastTradeAction = null;
+        } else if (lastTradeAction === 'short' && pDiff >= 0.003) {
+          sellInverseCount++;
+          showChartAlert("🚀 숏 치자마자 숏 스퀴즈 떡상 빔 발사!", "rose");
+          playSound('pump');
+          lastTradeAction = null;
+        }
+      }
+
+      stepChimpanzeeAI();
+      updateUI();
+      renderChart();
+    }
+
+    // Dynamic 10-Level Order Book Generator
+    function updateVirtualOrderBook() {
+      const step = currentPrice * 0.0012;
+      for (let i = 0; i < 5; i++) {
+        document.getElementById(`ask-price-${i}`).textContent = Math.round(currentPrice + (5 - i) * step).toLocaleString();
+        document.getElementById(`ask-size-${i}`).textContent = (Math.random() * 2.5 + 0.2).toFixed(2);
+        document.getElementById(`bid-price-${i}`).textContent = Math.round(currentPrice - (i + 1) * step).toLocaleString();
+        document.getElementById(`bid-size-${i}`).textContent = (Math.random() * 2.5 + 0.2).toFixed(2);
+      }
+      document.getElementById('obCurrentPrice').textContent = Math.round(currentPrice).toLocaleString();
+    }
+
+    // Candle completion (Every 8 seconds)
+    setInterval(() => {
+      if (isGameOver || !currentCandle) return;
+      candles.push({ ...currentCandle });
+      if (candles.length > MAX_CANDLES) {
+        candles.shift();
+        tradeMarkers.forEach(m => m.candleIndex--);
+        tradeMarkers = tradeMarkers.filter(m => m.candleIndex >= 0);
+      }
+      currentCandle = {
+        open: currentPrice,
+        high: currentPrice,
+        low: currentPrice,
+        close: currentPrice,
+        volume: 0
+      };
+      renderChart();
+    }, 8000);
+
+    // --- PRO TRADING EXECUTION (LONG & SHORT) ---
+    function executeTrade(side) {
+      if (isGameOver) return;
+      if (userPosition) {
+        showChartAlert("⚠️ 이미 포지션이 있습니다! 먼저 포지션을 종료하세요.", "yellow");
+        return;
+      }
+      if (userCash < 1000) {
+        showChartAlert("⚠️ 잔고가 부족합니다!", "yellow");
+        return;
+      }
+
+      const allocatedMargin = userCash * (orderPercent / 100);
+      const positionValue = allocatedMargin * leverage;
+      const entryFee = positionValue * FEE_RATE;
+      userCash = Math.max(0, userCash - allocatedMargin);
+      const netMargin = Math.max(100, allocatedMargin - entryFee);
+
+      // 깡통 라인 (Liquidation Price)
+      const buffer = (1 / leverage) * 0.92;
+      const liqPrice = (side === 'long')
+        ? currentPrice * (1 - buffer)
+        : currentPrice * (1 + buffer);
+
+      userPosition = {
+        side,
+        entryPrice: currentPrice,
+        margin: netMargin,
+        positionValue,
+        liquidationPrice: liqPrice
+      };
+
+      totalTrades++;
+      lastTradeAction = side;
+      lastTradePrice = currentPrice;
+
+      tradeMarkers.push({
+        candleIndex: candles.length,
+        type: side,
+        price: currentPrice
+      });
+
+      if (side === 'long') {
+        playSound('buy');
+        showChartAlert(`🚀 [롱 매수] ${leverage}x 떡상에 베팅!`, "rose");
+      } else {
+        playSound('sell');
+        showChartAlert(`📉 [숏 매도] ${leverage}x 떡락에 베팅!`, "blue");
+      }
+
+      updatePositionMath();
+      updateUI();
+    }
+
+    function executeDoubleDown() {
+      if (isGameOver) return;
+      if (!userPosition) {
+        showChartAlert("💡 보유 포지션이 없어 롱으로 신규 진입합니다!", "amber");
+        executeTrade('long');
+        return;
+      }
+      if (userCash < 1000) {
+        showChartAlert("⚠️ 추가 물타기할 현금이 부족합니다!", "yellow");
+        return;
+      }
+
+      const addMargin = userCash * (Math.min(50, orderPercent) / 100);
+      const addValue = addMargin * leverage;
+      const fee = addValue * FEE_RATE;
+      userCash -= addMargin;
+      const netAdd = Math.max(100, addMargin - fee);
+
+      const oldVal = userPosition.positionValue;
+      const newVal = oldVal + addValue;
+      const weightedEntry = (userPosition.entryPrice * oldVal + currentPrice * addValue) / newVal;
+
+      userPosition.entryPrice = weightedEntry;
+      userPosition.margin += netAdd;
+      userPosition.positionValue = newVal;
+      const buffer = (1 / leverage) * 0.92;
+      userPosition.liquidationPrice = userPosition.side === 'long'
+        ? weightedEntry * (1 - buffer)
+        : weightedEntry * (1 + buffer);
+
+      showChartAlert(`💧 [실전 물타기] 평단 ${Math.round(weightedEntry).toLocaleString()}원 조정!`, "amber");
+      totalTrades++;
+      lastTradeAction = userPosition.side;
+      lastTradePrice = currentPrice;
+
+      tradeMarkers.push({
+        candleIndex: candles.length,
+        type: userPosition.side,
+        price: currentPrice
+      });
+
+      playSound('buy');
+      updatePositionMath();
+      updateUI();
+    }
+
+    function executeClosePosition() {
+      if (isGameOver) return;
+      if (!userPosition) {
+        showChartAlert("⚠️ 종료할 오픈 포지션이 없습니다! (관망 중)", "yellow");
+        return;
+      }
+
+      const pnlRate = getPositionRoe(userPosition);
+      const profitAmount = userPosition.margin * pnlRate;
+      userCash += Math.max(0, userPosition.margin + profitAmount);
+      
+      userPosition = null;
+
+      totalTrades++;
+      tradeMarkers.push({
+        candleIndex: candles.length,
+        type: 'close',
+        price: currentPrice
+      });
+
+      if (pnlRate >= 0) {
+        playSound('pump');
+        showChartAlert(`🎉 [전량 익절] +${(pnlRate * 100).toFixed(2)}% 수익 실현!`, "emerald");
+      } else {
+        playSound('crash');
+        showChartAlert(`😭 [전량 손절] ${(pnlRate * 100).toFixed(2)}% 손실 확정`, "blue");
+      }
+
+      updatePositionMath();
+      updateUI();
+    }
+
+    function getPositionRoe(pos) {
+      if (!pos) return 0;
+      if (pos.side === 'long') {
+        return ((currentPrice - pos.entryPrice) / pos.entryPrice) * leverage;
+      } else {
+        return ((pos.entryPrice - currentPrice) / pos.entryPrice) * leverage;
+      }
+    }
+
+    // 깡통 파열 (Bankruptcy Check)
+    function checkBankruptcy() {
+      if (!userPosition) return;
+      
+      const isLiq = (userPosition.side === 'long' && currentPrice <= userPosition.liquidationPrice) ||
+                    (userPosition.side === 'short' && currentPrice >= userPosition.liquidationPrice);
+
+      if (isLiq) {
+        playSound('liquidation');
+        showChartAlert("🚨 [깡통 파열] 뚝배기가 깨졌습니다! 잔고 증발 ☠️", "red");
+        if (navigator.vibrate) navigator.vibrate([200, 100, 300, 100, 500]);
+        userPosition = null;
+        updatePositionMath();
+        updateUI();
+      }
+    }
+
+    // Chimpanzee AI Trading
+    function stepChimpanzeeAI() {
+      if (Math.random() < 0.12) {
+        if (!chimpPosition) {
+          const side = Math.random() < 0.5 ? 'long' : 'short';
+          chimpPosition = {
+            side,
+            entryPrice: currentPrice,
+            margin: chimpCash * 0.8
+          };
+          chimpCash *= 0.2;
+          document.getElementById('chimpMood').textContent = side === 'long' ? "롱 풀매수 우끼! 🚀" : "숏 때렸다 우끼! 📉";
+          playSound('monkey');
+        } else {
+          const roe = chimpPosition.side === 'long'
+            ? ((currentPrice - chimpPosition.entryPrice) / chimpPosition.entryPrice) * leverage
+            : ((chimpPosition.entryPrice - currentPrice) / chimpPosition.entryPrice) * leverage;
+          
+          chimpCash += Math.max(0, chimpPosition.margin * (1 + roe));
+          chimpPosition = null;
+          document.getElementById('chimpMood').textContent = roe >= 0 ? "익절 냠냠! 🍌" : "손절 흑흑 🐵";
+          playSound('monkey');
+        }
+      }
+    }
+
+    function stepTimer() {
+      if (isGameOver) return;
+      gameTimeLeft--;
+      document.getElementById('gameTimer').textContent = formatTimeMMSS(gameTimeLeft);
+
+      // Trigger Realistic Market News & Trend Waves every 14 seconds
+      if (gameTimeLeft % 14 === 0 && gameTimeLeft > 0) {
+        const m = MARKETS[activeMarket];
+        if (m.news && m.news.length > 0) {
+          const randEvt = m.news[Math.floor(Math.random() * m.news.length)];
+          document.getElementById('newsTickerText').textContent = randEvt.text;
+          
+          // 뉴스 충격 + 10초간 추세 모멘텀 지속
+          const newsShock = randEvt.impact * (0.6 + Math.random() * 0.4);
+          marketTrend = (randEvt.impact > 0 ? 1 : -1) * m.volatility * 0.45;
+          trendTicksLeft = 32;
+          handleMarketTick(currentPrice * (1 + newsShock), 5.0);
+          if (newsShock > 0) playSound('pump');
+          else playSound('crash');
+        }
+
+        const randTroll = CHIMP_TROLLS[Math.floor(Math.random() * CHIMP_TROLLS.length)];
+        document.getElementById('chimpTrollMessage').textContent = randTroll;
+      }
+
+      if (gameTimeLeft <= 0) {
+        endGame();
+      }
+    }
+
+    // --- UI UPDATER ---
+    function updatePositionMath() {
+      const posBadge = document.getElementById('posTypeBadge');
+      const avgEl = document.getElementById('posAvgPrice');
+      const pnlEl = document.getElementById('posUnrealizedPnl');
+      const liqEl = document.getElementById('liquidationPriceDisplay');
+
+      if (userPosition) {
+        const roe = getPositionRoe(userPosition);
+        const pnlKrw = userPosition.margin * roe;
+        const isUp = roe >= 0;
+
+        posBadge.innerHTML = userPosition.side === 'long'
+          ? `<span class="color-up font-bold">🟢 롱 LONG (${leverage}x)</span>`
+          : `<span class="color-down font-bold">🔴 숏 SHORT (${leverage}x)</span>`;
+
+        avgEl.textContent = Math.round(userPosition.entryPrice).toLocaleString() + "원";
+        pnlEl.textContent = `${Math.round(pnlKrw).toLocaleString()}원 (${isUp ? '+' : ''}${(roe * 100).toFixed(2)}%)`;
+        pnlEl.className = `font-bold ${isUp ? 'color-up' : 'color-down'}`;
+
+        liqEl.textContent = Math.round(userPosition.liquidationPrice).toLocaleString() + "원";
+      } else {
+        posBadge.textContent = "관망중 (현금 100%)";
+        posBadge.className = "text-slate-400 font-bold";
+        avgEl.textContent = "-";
+        pnlEl.textContent = "0원 (0.00%)";
+        pnlEl.className = "font-bold text-slate-400";
+        liqEl.textContent = "포지션 없음";
+      }
+    }
+
+    function updateUI() {
+      if (!currentPrice) return;
+
+      document.getElementById('currentPriceDisplay').textContent = Math.round(currentPrice).toLocaleString() + "원";
+
+      // Total Asset
+      let totalAsset = userCash;
+      if (userPosition) {
+        const roe = getPositionRoe(userPosition);
+        totalAsset += Math.max(0, userPosition.margin * (1 + roe));
+      }
+      document.getElementById('userTotalAsset').textContent = Math.round(totalAsset).toLocaleString() + "원";
+
+      // Chimpanzee Total Asset
+      let chimpTotal = chimpCash;
+      if (chimpPosition) {
+        const roe = chimpPosition.side === 'long'
+          ? ((currentPrice - chimpPosition.entryPrice) / chimpPosition.entryPrice) * leverage
+          : ((chimpPosition.entryPrice - currentPrice) / chimpPosition.entryPrice) * leverage;
+        chimpTotal += Math.max(0, chimpPosition.margin * (1 + roe));
+      }
+      document.getElementById('chimpTotalAsset').textContent = Math.round(chimpTotal).toLocaleString() + "원";
+      const chimpPnl = ((chimpTotal - initialCash) / initialCash) * 100;
+      const chimpPnlEl = document.getElementById('chimpPnlRate');
+      chimpPnlEl.textContent = `${chimpPnl >= 0 ? '+' : ''}${chimpPnl.toFixed(2)}%`;
+      chimpPnlEl.className = `font-bold ${chimpPnl >= 0 ? 'color-up' : 'color-down'}`;
+
+      // Human Indicator Stat
+      document.getElementById('tradeCountText').textContent = `매매 횟수: ${totalTrades}회`;
+      const buyRate = totalTrades > 0 ? ((buyInverseCount / Math.max(1, totalTrades)) * 100).toFixed(0) : 0;
+      const sellRate = totalTrades > 0 ? ((sellInverseCount / Math.max(1, totalTrades)) * 100).toFixed(0) : 0;
+      document.getElementById('inverseBuyCount').textContent = `${buyInverseCount}회 (${buyRate}%)`;
+      document.getElementById('inverseSellCount').textContent = `${sellInverseCount}회 (${sellRate}%)`;
+
+      const totalHits = buyInverseCount + sellInverseCount;
+      const score = totalTrades > 0 ? Math.min(99, Math.round((totalHits / totalTrades) * 100)) : 0;
+      const scoreEl = document.getElementById('inverseScoreDisplay');
+      scoreEl.textContent = `${score}% (${score >= 70 ? '인간 지표 확정' : '세력과 눈치싸움'})`;
+      scoreEl.className = `text-xs font-bold font-mono ${score >= 70 ? 'text-amber-400 animate-pulse' : 'text-slate-300'}`;
+
+      updateRSI();
+      updatePositionMath();
+    }
+
+    function updateRSI() {
+      const allC = [...candles];
+      if (currentCandle) allC.push(currentCandle);
+      if (allC.length < 15) return;
+
+      let gains = 0;
+      let losses = 0;
+      for (let i = allC.length - 14; i < allC.length; i++) {
+        const diff = allC[i].close - allC[i-1].close;
+        if (diff >= 0) gains += diff;
+        else losses += Math.abs(diff);
+      }
+      const avgGain = gains / 14;
+      const avgLoss = (losses / 14) || 0.0001;
+      const rs = avgGain / avgLoss;
+      const rsi = 100 - (100 / (1 + rs));
+
+      document.getElementById('rsiValueDisplay').textContent = rsi.toFixed(1);
+      document.getElementById('rsiBarFill').style.width = `${Math.min(100, Math.max(0, rsi))}%`;
+
+      const badge = document.getElementById('rsiStatusBadge');
+      if (rsi >= 70) {
+        badge.textContent = "과매수 (설거지 주의)";
+        badge.className = "text-[9px] px-1.5 py-0.2 rounded bg-rose-950 text-rose-300 font-bold border border-rose-800";
+      } else if (rsi <= 30) {
+        badge.textContent = "과매도 (반등 찬스)";
+        badge.className = "text-[9px] px-1.5 py-0.2 rounded bg-blue-950 text-blue-300 font-bold border border-blue-800";
+      } else {
+        badge.textContent = "중립";
+        badge.className = "text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400";
+      }
+    }
+
+    // --- CHART RENDER ENGINE ---
+    function renderChart() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const allC = [...candles];
+      if (currentCandle) allC.push(currentCandle);
+      if (allC.length === 0) return;
+
+      let minP = Infinity;
+      let maxP = -Infinity;
+      for (const c of allC) {
+        if (c.low < minP) minP = c.low;
+        if (c.high > maxP) maxP = c.high;
+      }
+      minP = Math.min(minP, currentPrice);
+      maxP = Math.max(maxP, currentPrice);
+      if (userPosition) {
+        minP = Math.min(minP, userPosition.liquidationPrice);
+        maxP = Math.max(maxP, userPosition.liquidationPrice);
+      }
+
+      const pRange = maxP - minP || 1000;
+      const padTop = h * 0.1;
+      const padBottom = h * 0.15;
+      const chartH = h - padTop - padBottom;
+
+      function priceToY(p) {
+        return padTop + (1 - (p - minP) / pRange) * chartH;
+      }
+
+      // Draw Grid Lines
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      for (let i = 1; i <= 4; i++) {
+        const y = padTop + (i / 4) * chartH;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+
+        const gridP = maxP - (i / 4) * pRange;
+        ctx.fillStyle = '#475569';
+        ctx.font = '10px monospace';
+        ctx.fillText(Math.round(gridP).toLocaleString(), w - 75, y - 3);
+      }
+      ctx.setLineDash([]);
+
+      const candleW = Math.max(4, (w - 85) / MAX_CANDLES);
+      const gap = candleW * 0.25;
+      const bodyW = candleW - gap;
+
+      // Draw Bollinger Bands if enabled
+      if (showBB && allC.length >= 10) {
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.08)';
+        ctx.strokeStyle = 'rgba(99, 102, 241, 0.5)';
+        ctx.lineWidth = 1;
+
+        const upperPoints = [];
+        const lowerPoints = [];
+
+        for (let i = 9; i < allC.length; i++) {
+          let sum = 0;
+          for (let k = 0; k < 10; k++) sum += allC[i - k].close;
+          const ma = sum / 10;
+
+          let varSum = 0;
+          for (let k = 0; k < 10; k++) varSum += Math.pow(allC[i - k].close - ma, 2);
+          const std = Math.sqrt(varSum / 10);
+
+          const x = i * candleW + 10 + bodyW / 2;
+          upperPoints.push({ x, y: priceToY(ma + std * 2) });
+          lowerPoints.push({ x, y: priceToY(ma - std * 2) });
+        }
+
+        ctx.beginPath();
+        upperPoints.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        });
+        for (let idx = lowerPoints.length - 1; idx >= 0; idx--) {
+          ctx.lineTo(lowerPoints[idx].x, lowerPoints[idx].y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Draw Candlesticks
+      allC.forEach((c, idx) => {
+        const x = idx * candleW + 10;
+        const openY = priceToY(c.open);
+        const closeY = priceToY(c.close);
+        const highY = priceToY(c.high);
+        const lowY = priceToY(c.low);
+
+        const isUp = c.close >= c.open;
+        const color = isUp ? '#f43f5e' : '#3b82f6';
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x + bodyW / 2, highY);
+        ctx.lineTo(x + bodyW / 2, lowY);
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        const topY = Math.min(openY, closeY);
+        const height = Math.max(2, Math.abs(closeY - openY));
+        ctx.fillRect(x, topY, bodyW, height);
+      });
+
+      // Draw Moving Average (MA5)
+      if (showMA && allC.length >= 5) {
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 4; i < allC.length; i++) {
+          const avg = (allC[i].close + allC[i-1].close + allC[i-2].close + allC[i-3].close + allC[i-4].close) / 5;
+          const x = i * candleW + 10 + bodyW / 2;
+          const y = priceToY(avg);
+          if (i === 4) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      // Draw Trade Markers on Chart
+      tradeMarkers.forEach(m => {
+        const x = m.candleIndex * candleW + 10 + bodyW / 2;
+        const y = priceToY(m.price);
+
+        if (m.type === 'long') {
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.moveTo(x, y - 8);
+          ctx.lineTo(x - 5, y + 2);
+          ctx.lineTo(x + 5, y + 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 9px Pretendard';
+          ctx.fillText('LONG', x - 11, y + 12);
+        } else if (m.type === 'short') {
+          ctx.fillStyle = '#3b82f6';
+          ctx.beginPath();
+          ctx.moveTo(x, y + 8);
+          ctx.lineTo(x - 5, y - 2);
+          ctx.lineTo(x + 5, y - 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 9px Pretendard';
+          ctx.fillText('SHORT', x - 13, y - 10);
+        } else {
+          ctx.fillStyle = '#10b981';
+          ctx.beginPath();
+          ctx.arc(x, y, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 9px Pretendard';
+          ctx.fillText('CLOSE', x - 13, y - 8);
+        }
+      });
+
+      // Draw 깡통 라인 (Liquidation Price Line)
+      if (userPosition) {
+        const liqY = priceToY(userPosition.liquidationPrice);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([2, 4]);
+        ctx.beginPath();
+        ctx.moveTo(0, liqY);
+        ctx.lineTo(w, liqY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(w - 95, liqY - 8, 95, 16);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px monospace';
+        ctx.fillText(`☠️ 깡통 ${Math.round(userPosition.liquidationPrice).toLocaleString()}`, w - 92, liqY + 4);
+      }
+
+      // Current Price Horizontal Line & Tag
+      const currY = priceToY(currentPrice);
+      ctx.strokeStyle = '#f43f5e';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, currY);
+      ctx.lineTo(w, currY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#f43f5e';
+      ctx.fillRect(w - 75, currY - 9, 75, 18);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText(Math.round(currentPrice).toLocaleString(), w - 70, currY + 4);
+    }
+
+    function showChartAlert(text, color) {
+      const alertEl = document.getElementById('chartActionAlert');
+      const textEl = document.getElementById('chartAlertText');
+      textEl.textContent = text;
+      alertEl.className = `absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full text-xs font-bold shadow-xl transition-all pointer-events-none z-10 flex items-center gap-1.5 backdrop-blur-md bg-slate-900/90 border border-slate-700 text-white animate-bounce`;
+      alertEl.classList.remove('hidden');
+      setTimeout(() => alertEl.classList.add('hidden'), 1700);
+    }
+
+    // --- GAME OVER SETTLEMENT ---
+    function endGame() {
+      isGameOver = true;
+      clearInterval(gameInterval);
+      if (simInterval) clearInterval(simInterval);
+
+      if (userPosition) {
+        const roe = getPositionRoe(userPosition);
+        userCash += Math.max(0, userPosition.margin * (1 + roe));
+        userPosition = null;
+      }
+      if (chimpPosition) {
+        const roe = chimpPosition.side === 'long'
+          ? ((currentPrice - chimpPosition.entryPrice) / chimpPosition.entryPrice) * leverage
+          : ((chimpPosition.entryPrice - currentPrice) / chimpPosition.entryPrice) * leverage;
+        chimpCash += Math.max(0, chimpPosition.margin * (1 + roe));
+        chimpPosition = null;
+      }
+
+      updateUI();
+
+      const userPnl = ((userCash - initialCash) / initialCash) * 100;
+      const chimpPnl = ((chimpCash - initialCash) / initialCash) * 100;
+      const totalHits = buyInverseCount + sellInverseCount;
+      const score = totalTrades > 0 ? Math.min(99, Math.round((totalHits / totalTrades) * 100)) : 0;
+
+      let icon = "🐵";
+      let grade = "TIER: D (침팬지 승리)";
+      let title = "침팬지에게 털린 영장류의 수치";
+      let desc = "K-모의 거래소 롤러코스터 장세 속에서 침팬지 찰스가 눈 감고 매매했는데 당신을 처참하게 제쳤습니다. 당신의 매매를 반대로만 따라하면 나스닥 1위 부자가 될 수 있습니다.";
+
+      if (userPnl > chimpPnl && userPnl >= 30) {
+        icon = "👑";
+        grade = "TIER: SSS (세력 뚝배기 브레이커)";
+        title = "워렌 버핏의 환생! 고래 사냥꾼";
+        desc = "호가창의 매도벽을 뚫고 롱/숏 양방향에서 압도적인 수익률을 기록했습니다! 상위 0.1%의 야수 심장입니다.";
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      } else if (userPnl > chimpPnl && userPnl >= 0) {
+        icon = "🐔";
+        grade = "TIER: B (치킨값 도망자)";
+        title = "손실 없이 치킨값 벌고 튄 현자";
+        desc = "쫄보지만 잃지는 않았습니다! 침팬지보다 우월한 이성적 판단력으로 원금을 지켜냈습니다.";
+      } else if (score >= 70) {
+        icon = "📉";
+        grade = "TIER: F (인간 지표 마스터 1급)";
+        title = "세력이 만든 완벽한 무료 밥상";
+        desc = `롱 치면 떡락하고 숏 치면 떡상하는 인간 지표 판정율 ${score}%! 친구들이 당신 살 때 반대로 사려고 대기 중입니다.`;
+        playSound('crash');
+      } else if (userPnl <= -60) {
+        icon = "🌊";
+        grade = "TIER: F- (한강 수온 감식관)";
+        title = "전재산 영끌 깡통 엔딩";
+        desc = "계좌 잔고가 -60% 이상 박살 났습니다. 한강 수온 체크하러 가기 전에 주식 어플 삭제를 권장합니다.";
+        playSound('crash');
+      }
+
+      document.getElementById('resultTimestamp').textContent = new Date().toLocaleString('ko-KR');
+      document.getElementById('resultBadgeIcon').textContent = icon;
+      document.getElementById('resultTierGrade').textContent = grade;
+      document.getElementById('resultTitle').textContent = `"${title}"`;
+      document.getElementById('resultDesc').textContent = desc;
+
+      document.getElementById('resultUserAsset').textContent = Math.round(userCash).toLocaleString() + "원";
+      const resUserPnlEl = document.getElementById('resultUserPnl');
+      resUserPnlEl.textContent = `${userPnl >= 0 ? '+' : ''}${userPnl.toFixed(2)}%`;
+      resUserPnlEl.className = `font-bold text-sm ${userPnl >= 0 ? 'color-up' : 'color-down'}`;
+
+      const resChimpPnlEl = document.getElementById('resultChimpPnl');
+      resChimpPnlEl.textContent = `${chimpPnl >= 0 ? '+' : ''}${chimpPnl.toFixed(2)}%`;
+      resChimpPnlEl.className = `font-bold text-sm ${chimpPnl >= 0 ? 'color-up' : 'color-down'}`;
+
+      document.getElementById('resultInverseRate').textContent = `${score}% (${score >= 70 ? '세력의 먹잇감' : '양호'})`;
+
+      document.getElementById('resultModal').classList.remove('hidden');
+
+      if (window.va) {
+        window.va('event', {
+          name: 'safe_trade_settlement',
+          market: activeMarket,
+          leverage: leverage,
+          userPnl: userPnl.toFixed(1),
+          inverseScore: score
+        });
+      }
+    }
+
+    function restartGame() {
+      document.getElementById('resultModal').classList.add('hidden');
+      initGame();
+    }
+
+    function copyResultText() {
+      const userPnl = ((userCash - initialCash) / initialCash) * 100;
+      const chimpPnl = ((chimpCash - initialCash) / initialCash) * 100;
+      const title = document.getElementById('resultTitle').textContent;
+      const inverse = document.getElementById('resultInverseRate').textContent;
+
+      const shareText = `🔥 [인간 지표 판독기: K-모의 거래소 뇌동매매 배틀]\n` +
+        `종목: ${MARKETS[activeMarket].name} (${leverage}x 배율)\n` +
+        `결과: ${title}\n` +
+        `내 수익률: ${userPnl >= 0 ? '+' : ''}${userPnl.toFixed(1)}%\n` +
+        `🐵 침팬지 수익률: ${chimpPnl >= 0 ? '+' : ''}${chimpPnl.toFixed(1)}%\n` +
+        `인간 지표 적중률: ${inverse}\n` +
+        `"내가 롱 칠 때 숏 치고, 숏 칠 때 롱 치면 너네 다 부자 된다 ㅋㅋㅋ"\n` +
+        `👉 지금 바로 테스트하기: https://trade.ksnackgames.com`;
+
+      navigator.clipboard.writeText(shareText).then(() => {
+        const btnText = document.getElementById('copyBtnText');
+        btnText.textContent = "복사 완료! (단톡방에 붙여넣기)";
+        setTimeout(() => {
+          btnText.textContent = "결과 복사";
+        }, 2000);
+      });
+    }
+
+    function shareKakaoResult() {
+      copyResultText();
+      alert("단톡방 공유용 결과 텍스트가 클립보드에 복사되었습니다! 카톡 단톡방에 바로 붙여넣기(Ctrl+V) 하세요!");
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      renderChart();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      resizeCanvas();
+      initGame();
+    });
+  </script>
+</body>
+</html>
